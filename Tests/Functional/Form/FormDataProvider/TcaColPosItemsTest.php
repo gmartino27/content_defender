@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Tests\Functional\Form\FormDataProvider;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -23,6 +23,7 @@ use IchHabRecht\ContentDefender\Tests\Functional\AbstractFunctionalTestCase;
 use TYPO3\CMS\Backend\Form\FormDataCompiler;
 use TYPO3\CMS\Backend\Form\FormDataGroup\TcaDatabaseRecord;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class TcaColPosItemsTest extends AbstractFunctionalTestCase
 {
@@ -55,6 +56,7 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
         $formDataCompilerInput = $this->mergeDefaultValuesWithCompilerInput(
             [
                 'command' => 'new',
+                'request' => $GLOBALS['TYPO3_REQUEST'] ?? null,
                 'tableName' => 'tt_content',
                 'vanillaUid' => 3,
             ],
@@ -65,16 +67,20 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
             ]
         );
 
-        $formDataGroup = new TcaDatabaseRecord();
+        if (version_compare($this->versionBranch, '13', '<')) {
+            unset($formDataCompilerInput['request']);
+        }
+
+        $formDataGroup = GeneralUtility::makeInstance(TcaDatabaseRecord::class);
         $formDataCompiler = new FormDataCompiler($formDataGroup);
-        $result = $formDataCompiler->compile($formDataCompilerInput);
+        $result = $formDataCompiler->compile($formDataCompilerInput, $formDataGroup);
 
         $items = array_values($result['processedTca']['columns']['colPos']['config']['items']);
 
         $this->assertCount(3, $items);
-        $this->assertSame('0', $items[0][1]);
-        $this->assertSame('10', $items[1][1]);
-        $this->assertSame('12', $items[2][1]);
+        $this->assertSame('0', $items[0]['value'] ?? $items[0][1]);
+        $this->assertSame('10', $items[1]['value'] ?? $items[1][1]);
+        $this->assertSame('12', $items[2]['value'] ?? $items[2][1]);
     }
 
     /**
@@ -93,15 +99,26 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
 
         $formDataCompilerInput = [
             'command' => 'edit',
+            'request' => $GLOBALS['TYPO3_REQUEST'] ?? null,
             'tableName' => 'tt_content',
             'vanillaUid' => 4,
         ];
 
-        $formDataGroup = new TcaDatabaseRecord();
-        $formDataCompiler = new FormDataCompiler($formDataGroup);
-        $result = $formDataCompiler->compile($formDataCompilerInput);
+        if (version_compare($this->versionBranch, '13', '<')) {
+            unset($formDataCompilerInput['request']);
+        }
 
-        $this->assertArraySubset($expected, array_values($result['processedTca']['columns']['colPos']['config']['items']));
+        $formDataGroup = GeneralUtility::makeInstance(TcaDatabaseRecord::class);
+        $formDataCompiler = new FormDataCompiler($formDataGroup);
+        $result = $formDataCompiler->compile($formDataCompilerInput, $formDataGroup);
+
+        $items = array_values($result['processedTca']['columns']['colPos']['config']['items']);
+        foreach ($expected as $key => $valueArray) {
+            $this->assertArrayHasKey($key, $items);
+            foreach ($valueArray as $index => $value) {
+                $this->assertEquals($value, $valueArray[$index]);
+            }
+        }
     }
 
     /**
@@ -112,6 +129,7 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
         $formDataCompilerInput = $this->mergeDefaultValuesWithCompilerInput(
             [
                 'command' => 'new',
+                'request' => $GLOBALS['TYPO3_REQUEST'] ?? null,
                 'tableName' => 'tt_content',
                 'vanillaUid' => 3,
             ],
@@ -122,16 +140,20 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
             ]
         );
 
-        $formDataGroup = new TcaDatabaseRecord();
+        if (version_compare($this->versionBranch, '13', '<')) {
+            unset($formDataCompilerInput['request']);
+        }
+
+        $formDataGroup = GeneralUtility::makeInstance(TcaDatabaseRecord::class);
         $formDataCompiler = new FormDataCompiler($formDataGroup);
-        $result = $formDataCompiler->compile($formDataCompilerInput);
+        $result = $formDataCompiler->compile($formDataCompilerInput, $formDataGroup);
 
         $items = array_values($result['processedTca']['columns']['colPos']['config']['items']);
 
         $this->assertCount(3, $items);
-        $this->assertSame('0', $items[0][1]);
-        $this->assertSame('11', $items[1][1]);
-        $this->assertSame('12', $items[2][1]);
+        $this->assertSame('0', $items[0]['value'] ?? $items[0][1]);
+        $this->assertSame('11', $items[1]['value'] ?? $items[1][1]);
+        $this->assertSame('12', $items[2]['value'] ?? $items[2][1]);
     }
 
     /**
@@ -141,14 +163,19 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
     {
         $formDataCompilerInput = [
             'command' => 'edit',
+            'request' => $GLOBALS['TYPO3_REQUEST'] ?? null,
             'tableName' => 'tt_content',
             'vanillaUid' => 4,
         ];
 
-        $formDataGroup = new TcaDatabaseRecord();
+        if (version_compare($this->versionBranch, '13', '<')) {
+            unset($formDataCompilerInput['request']);
+        }
+
+        $formDataGroup = GeneralUtility::makeInstance(TcaDatabaseRecord::class);
         $formDataCompiler = new FormDataCompiler($formDataGroup);
 
-        $this->assertNotEmpty($formDataCompiler->compile($formDataCompilerInput));
+        $this->assertNotEmpty($formDataCompiler->compile($formDataCompilerInput, $formDataGroup));
     }
 
     /**
@@ -165,7 +192,7 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($datamap, []);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
@@ -174,13 +201,18 @@ class TcaColPosItemsTest extends AbstractFunctionalTestCase
 
         $formDataCompilerInput = [
             'command' => 'edit',
+            'request' => $GLOBALS['TYPO3_REQUEST'] ?? null,
             'tableName' => 'tt_content',
             'vanillaUid' => (int)$dataHandler->substNEWwithIDs['NEW123'],
         ];
 
-        $formDataGroup = new TcaDatabaseRecord();
+        if (version_compare($this->versionBranch, '13', '<')) {
+            unset($formDataCompilerInput['request']);
+        }
+
+        $formDataGroup = GeneralUtility::makeInstance(TcaDatabaseRecord::class);
         $formDataCompiler = new FormDataCompiler($formDataGroup);
 
-        $this->assertNotEmpty($formDataCompiler->compile($formDataCompilerInput));
+        $this->assertNotEmpty($formDataCompiler->compile($formDataCompilerInput, $formDataGroup));
     }
 }

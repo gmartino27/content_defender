@@ -1,6 +1,6 @@
 <?php
 
-defined('TYPO3_MODE') || die('Access denied.');
+defined('TYPO3') || die('Access denied.');
 
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['formDataGroup']['tcaDatabaseRecord'][\IchHabRecht\ContentDefender\Form\FormDataProvider\TcaCTypeItems::class] = [
     'depends' => [
@@ -21,4 +21,4 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
     \IchHabRecht\ContentDefender\Hooks\CmdmapDataHandlerHook::class;
 
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['cms']['db_new_content_el']['wizardItemsHook']['content_defender'] =
-    \IchHabRecht\ContentDefender\Hooks\WizardItemsHook::class;
+    \IchHabRecht\ContentDefender\Hooks\NewContentElementWizardHook::class;

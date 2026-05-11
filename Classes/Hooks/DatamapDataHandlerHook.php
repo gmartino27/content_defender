@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Hooks;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -20,7 +20,6 @@ namespace IchHabRecht\ContentDefender\Hooks;
 use IchHabRecht\ContentDefender\BackendLayout\BackendLayoutConfiguration;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
 class DatamapDataHandlerHook extends AbstractDataHandlerHook
@@ -40,6 +39,8 @@ class DatamapDataHandlerHook extends AbstractDataHandlerHook
             $incomingFieldArray['uid'] = $id;
             if (MathUtility::canBeInterpretedAsInteger($id)) {
                 $incomingFieldArray = array_merge(BackendUtility::getRecord('tt_content', $id), $incomingFieldArray);
+            } else {
+                $incomingFieldArray = array_merge($dataHandler->defaultValues['tt_content'] ?? [], $incomingFieldArray);
             }
 
             $pageId = (int)$incomingFieldArray['pid'];
@@ -73,7 +74,7 @@ class DatamapDataHandlerHook extends AbstractDataHandlerHook
                 // DataHandler copies a record by first add a new content element (in the old colPos) and then adjust
                 // the colPos information to the target colPos. This means we have to allow this element to be added
                 // even if the maxitems is reached already. The copy command was checked in CmdmapDataHandlerHook.
-                if (empty($dataHandler->cmdmap) && !empty(GeneralUtility::_GP('CB')['paste'])) {
+                if (empty($dataHandler->cmdmap) && !empty($_POST['CB']['paste'] ?? $_GET['CB']['paste'] ?? null)) {
                     continue;
                 }
 

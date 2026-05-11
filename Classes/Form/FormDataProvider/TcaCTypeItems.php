@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Form\FormDataProvider;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -29,14 +29,20 @@ class TcaCTypeItems implements FormDataProviderInterface
      */
     public function addData(array $result)
     {
-        if ('tt_content' !== $result['tableName']) {
+        if ('tt_content' !== $result['tableName']
+            || !empty($result['isInlineChild'])
+        ) {
             return $result;
         }
 
         $pageId = !empty($result['effectivePid']) ? (int)$result['effectivePid'] : (int)$result['databaseRow']['pid'];
         $backendLayoutConfiguration = BackendLayoutConfiguration::createFromPageId($pageId);
 
-        $colPos = (int)($result['databaseRow']['colPos'][0] ?? ($result['databaseRow']['colPos'] ?? 0));
+        if (is_array($result['databaseRow']['colPos'] ?? [])) {
+            $colPos = (int)($result['databaseRow']['colPos'][0] ?? $result['processedTca']['columns']['colPos']['config']['default'] ?? 0);
+        } else {
+            $colPos = (int)($result['databaseRow']['colPos'] ?? $result['processedTca']['columns']['colPos']['config']['default'] ?? 0);
+        }
         $columnConfiguration = $backendLayoutConfiguration->getConfigurationByColPos($colPos, $result['databaseRow']['uid']);
         if (empty($columnConfiguration) || (empty($columnConfiguration['allowed.']) && empty($columnConfiguration['disallowed.']))) {
             return $result;
@@ -48,7 +54,7 @@ class TcaCTypeItems implements FormDataProviderInterface
             $result['processedTca']['columns'][$field]['config']['items'] = array_filter(
                 $result['processedTca']['columns'][$field]['config']['items'],
                 function ($item) use ($allowedValues) {
-                    return in_array($item[1], $allowedValues);
+                    return in_array($item['value'] ?? $item[1], $allowedValues);
                 }
             );
         }
@@ -59,7 +65,7 @@ class TcaCTypeItems implements FormDataProviderInterface
             $result['processedTca']['columns'][$field]['config']['items'] = array_filter(
                 $result['processedTca']['columns'][$field]['config']['items'],
                 function ($item) use ($disallowedValues) {
-                    return !in_array($item[1], $disallowedValues);
+                    return !in_array($item['value'] ?? $item[1], $disallowedValues);
                 }
             );
         }

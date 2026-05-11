@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Tests\Functional\Hooks;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -20,7 +20,9 @@ namespace IchHabRecht\ContentDefender\Tests\Functional\Hooks;
 require_once __DIR__ . '/../AbstractFunctionalTestCase.php';
 
 use IchHabRecht\ContentDefender\Tests\Functional\AbstractFunctionalTestCase;
+use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
 {
@@ -37,12 +39,30 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'move' => -3,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($dataMap, $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=2 AND colPos=3 AND sorting=512');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)(int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter(2)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(3)
+                ),
+                $queryBuilder->expr()->eq(
+                    'sorting',
+                    $queryBuilder->createNamedParameter(512)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -60,12 +80,26 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'move' => 2,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($dataMap, $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=2 AND colPos=0');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter(2)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(0)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -83,12 +117,30 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'move' => 4,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($dataMap, $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=7 AND colPos=10 AND sorting=64');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter(7)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(10)
+                ),
+                $queryBuilder->expr()->eq(
+                    'sorting',
+                    $queryBuilder->createNamedParameter(64)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -106,12 +158,26 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'move' => 2,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($dataMap, $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=3 AND colPos=0');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter(3)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(0)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(0, $count);
     }
@@ -130,12 +196,26 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'pid=3 AND colPos=3');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'pid',
+                    $queryBuilder->createNamedParameter(3)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(3)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -153,12 +233,26 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'move' => 4,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start($dataMap, $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=5 AND colPos=3');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter(5)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(3)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
         $this->assertNoProcessingErrorsInDataHandler($dataHandler);
@@ -179,13 +273,28 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
         $recordUid = $dataHandler->copyMappingArray['tt_content'][2];
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=' . $recordUid . ' AND colPos=0');
+
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter($recordUid, Connection::PARAM_INT)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(0)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -206,13 +315,28 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
         $recordUid = $dataHandler->copyMappingArray['tt_content'][2];
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=' . $recordUid . ' AND colPos=0');
+
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter($recordUid, Connection::PARAM_INT)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(0)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -232,12 +356,26 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=2 AND colPos=10');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter(2)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(10)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -257,12 +395,12 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $this->assertEmpty($dataHandler->copyMappingArray['tt_content'][3]);
+        $this->assertArrayNotHasKey('tt_content', $dataHandler->copyMappingArray);
     }
 
     /**
@@ -281,12 +419,36 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $this->assertEmpty($dataHandler->copyMappingArray['tt_content'][3]);
+        $this->assertArrayNotHasKey('tt_content', $dataHandler->copyMappingArray);
+    }
+
+    /**
+     * @test
+     */
+    public function copyCommandPreventsSameRecordInLoadedColumn()
+    {
+        $commandMap['tt_content'][4] = [
+            'copy' => [
+                'action' => 'paste',
+                'target' => '-4',
+                'update' => [
+                    'colPos' => '0',
+                    'sys_language_uid' => '0',
+                ],
+            ],
+        ];
+
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], $commandMap);
+        $dataHandler->process_datamap();
+        $dataHandler->process_cmdmap();
+
+        $this->assertArrayNotHasKey('tt_content', $dataHandler->copyMappingArray);
     }
 
     /**
@@ -304,12 +466,26 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'pid=3 AND colPos=3');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'pid',
+                    $queryBuilder->createNamedParameter(3)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(3)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -322,20 +498,35 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
         $commandMap['tt_content'][4] = [
             'copy' => [
                 'action' => 'paste',
-                'target' => 3,
+                'target' => 4,
                 'update' => [
                     'colPos' => '3',
                 ],
             ],
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
         $recordUid = $dataHandler->copyMappingArray['tt_content'][4];
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'uid=' . $recordUid . ' AND colPos=3');
+
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'uid',
+                    $queryBuilder->createNamedParameter($recordUid, Connection::PARAM_INT)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(3)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -349,12 +540,27 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'delete' => true,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'pid=2 AND deleted=1');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $queryBuilder->getRestrictions()->removeAll();
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'pid',
+                    $queryBuilder->createNamedParameter(2)
+                ),
+                $queryBuilder->expr()->eq(
+                    'deleted',
+                    $queryBuilder->createNamedParameter(1)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -368,12 +574,30 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'localize' => 2,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'pid=3 AND sys_language_uid=2 AND colPos=3');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'pid',
+                    $queryBuilder->createNamedParameter(3)
+                ),
+                $queryBuilder->expr()->eq(
+                    'sys_language_uid',
+                    $queryBuilder->createNamedParameter(2)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(3)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }
@@ -387,12 +611,30 @@ class CmdmapDataHandlerHookTest extends AbstractFunctionalTestCase
             'copyToLanguage' => 2,
         ];
 
-        $dataHandler = new DataHandler();
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
         $dataHandler->start([], $commandMap);
         $dataHandler->process_datamap();
         $dataHandler->process_cmdmap();
 
-        $count = $this->getDatabaseConnection()->selectCount('*', 'tt_content', 'pid=3 AND sys_language_uid=2 AND colPos=3');
+        $queryBuilder = $this->getQueryBuilderForTable('tt_content');
+        $count = (int)$queryBuilder->count('*')
+            ->from('tt_content')
+            ->where(
+                $queryBuilder->expr()->eq(
+                    'pid',
+                    $queryBuilder->createNamedParameter(3)
+                ),
+                $queryBuilder->expr()->eq(
+                    'sys_language_uid',
+                    $queryBuilder->createNamedParameter(2)
+                ),
+                $queryBuilder->expr()->eq(
+                    'colPos',
+                    $queryBuilder->createNamedParameter(3)
+                )
+            )
+            ->executeQuery()
+            ->fetchOne();
 
         $this->assertSame(1, $count);
     }

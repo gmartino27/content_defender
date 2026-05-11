@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Hooks;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -20,7 +20,7 @@ namespace IchHabRecht\ContentDefender\Hooks;
 use IchHabRecht\ContentDefender\BackendLayout\BackendLayoutConfiguration;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Utility\StringUtility;
 
 class CmdmapDataHandlerHook extends AbstractDataHandlerHook
 {
@@ -43,10 +43,13 @@ class CmdmapDataHandlerHook extends AbstractDataHandlerHook
 
                 $currentRecord = BackendUtility::getRecord('tt_content', $id);
 
-                if ($command === 'move') {
+                if ($command === 'copy') {
+                    // Enforce a new uid when copying a record to ensure correct maxItems validation
+                    $currentRecord['uid'] .= StringUtility::getUniqueId('-NEW');
+                } else {
                     // New colPos is passed as datamap array and already processed in processDatamap_beforeStart
                     $data = isset($dataHandler->datamap['tt_content'][$id])
-                        ? $dataHandler->datamap : GeneralUtility::_GP('data');
+                        ? $dataHandler->datamap : ($_POST['data'] ?? $_GET['data'] ?? null);
                     if (isset($data['tt_content'][$id])) {
                         if (isset($data['tt_content'][$id]['colPos'])
                             && (int)$currentRecord['colPos'] !== (int)$data['tt_content'][$id]['colPos']
@@ -128,7 +131,7 @@ class CmdmapDataHandlerHook extends AbstractDataHandlerHook
         }
 
         if (count($cmdmap['tt_content']) !== count($dataHandler->cmdmap['tt_content'])
-            && empty(GeneralUtility::_GP('prErr'))
+            && empty($_POST['prErr'] ?? $_GET['prErr'] ?? null)
         ) {
             $dataHandler->printLogErrorMessages();
         }

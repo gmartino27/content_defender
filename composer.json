@@ -14,17 +14,26 @@
     ],
     "authors": [
         {
-            "name": "Nicole Cordes",
-            "email": "typo3@cordes.co",
+            "name": "Nicole Hummel",
+            "email": "nicole-typo3@nimut.dev",
             "role": "Developer"
         }
     ],
     "require": {
-        "php": ">= 7.0, < 7.5",
-        "typo3/cms-backend": "^8.7 || ^9.5 || ^10.4 || ~11.1.0 || ~11.2.0 || ~11.3.0 || ~11.4.0 || ~11.5.0"
+        "php": "^8.1",
+        "typo3/cms-backend": "^11.5 || ^12.4 || ^13.4",
+        "typo3/cms-core": "^11.5 || ^12.4 || ^13.4"
     },
     "require-dev": {
-        "nimut/testing-framework": "5.x-dev"
+        "php-parallel-lint/php-parallel-lint": "^1.4",
+        "phpspec/prophecy": "^1.12.1",
+        "phpspec/prophecy-phpunit": "^2.0",
+        "phpunit/phpunit": "^10.5",
+        "typo3/cms-fluid-styled-content": "^11.5 || ^12.4 || ^13.4",
+        "typo3/cms-indexed-search": "^11.5 || ^12.4 || ^13.4",
+        "typo3/cms-workspaces": "^11.5 || ^12.4 || ^13.4",
+        "typo3/minimal": "^11.5 || ^12.0 || ^13.0",
+        "typo3/testing-framework": "^7.0.4 || ^8.2.3"
     },
     "autoload": {
         "psr-4": {
@@ -40,8 +49,13 @@
         "typo3-ter/content-defender": "self.version"
     },
     "config": {
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true
+        },
+        "bin-dir": ".Build/bin",
         "vendor-dir": ".Build/vendor",
-        "bin-dir": ".Build/bin"
+        "sort-packages": true
     },
     "extra": {
         "typo3/cms": {

@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Tests\Unit\Repository;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -17,8 +17,12 @@ namespace IchHabRecht\ContentDefender\Tests\Unit\Repository;
  * LICENSE file that was distributed with this source code.
  */
 
+use IchHabRecht\ContentDefender\Repository\ColPosCountState;
 use IchHabRecht\ContentDefender\Repository\ContentRepository;
-use Nimut\TestingFramework\TestCase\UnitTestCase;
+use TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend;
+use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
+use TYPO3\CMS\Core\Log\Logger;
+use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 class ContentRepositoryTest extends UnitTestCase
 {
@@ -37,14 +41,21 @@ class ContentRepositoryTest extends UnitTestCase
         'uid' => 4,
     ];
 
-    protected function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
 
         $GLOBALS['TCA']['tt_content']['ctrl']['languageField'] = 'sys_language_uid';
 
+        $logger = new Logger('content_defender');
+        $backend = new TransientMemoryBackend('production', ['logger' => $logger]);
+        $frontend = new VariableFrontend('runtime', $backend);
+
+        $colPosCount = new ColPosCountState($frontend);
+
         $subject = $this->getMockBuilder(ContentRepository::class)
-            ->setMethods(['fetchRecordsForColpos'])
+            ->setConstructorArgs([$colPosCount])
+            ->onlyMethods(['fetchRecordsForColpos'])
             ->getMock();
         $subject->expects($this->once())
             ->method('fetchRecordsForColpos')
@@ -53,10 +64,6 @@ class ContentRepositoryTest extends UnitTestCase
                 2 => 2,
                 3 => 3,
             ]);
-
-        \Closure::bind(function () use ($subject) {
-            $subject::$colPosCount = [];
-        }, null, ContentRepository::class)();
 
         $this->subject = $subject;
     }

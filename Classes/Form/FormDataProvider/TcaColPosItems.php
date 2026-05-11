@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Form\FormDataProvider;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -33,7 +33,7 @@ class TcaColPosItems implements FormDataProviderInterface
     /**
      * @param ContentRepository $contentRepository
      */
-    public function __construct(ContentRepository $contentRepository = null)
+    public function __construct(?ContentRepository $contentRepository = null)
     {
         $this->contentRepository = $contentRepository ?? GeneralUtility::makeInstance(ContentRepository::class);
     }
@@ -45,9 +45,12 @@ class TcaColPosItems implements FormDataProviderInterface
      */
     public function addData(array $result)
     {
+        // colPos items (e.g. from backend layout) are processed by an itemsProcFunc only
+        // This function only gets called for config type IN (checkbox, radio, select)
         if ('tt_content' !== $result['tableName']
-            || empty($result['processedTca']['columns']['colPos']['config']['items'])
             || !empty($result['isInlineChild'])
+            || empty($result['processedTca']['columns']['colPos']['config']['type'])
+            || !in_array($result['processedTca']['columns']['colPos']['config']['type'], ['checkbox', 'radio', 'select'], true)
         ) {
             return $result;
         }
@@ -59,7 +62,7 @@ class TcaColPosItems implements FormDataProviderInterface
         $record['pid'] = $pageId;
 
         foreach ($result['processedTca']['columns']['colPos']['config']['items'] as $key => $item) {
-            $colPos = (int)$item[1];
+            $colPos = (int)($item['value'] ?? $item[1]);
             $columnConfiguration = $backendLayoutConfiguration->getConfigurationByColPos($colPos, $record['uid']);
             if (empty($columnConfiguration)) {
                 continue;

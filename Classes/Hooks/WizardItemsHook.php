@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\Hooks;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -18,27 +18,24 @@ namespace IchHabRecht\ContentDefender\Hooks;
  */
 
 use IchHabRecht\ContentDefender\BackendLayout\BackendLayoutConfiguration;
-use TYPO3\CMS\Backend\Controller\ContentElement\NewContentElementController;
-use TYPO3\CMS\Backend\Wizard\NewContentElementWizardHookInterface;
+use TYPO3\CMS\Backend\Controller\Event\ModifyNewContentElementWizardItemsEvent;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
-class WizardItemsHook implements NewContentElementWizardHookInterface
+class WizardItemsHook
 {
-    /**
-     * @param array $wizardItems
-     * @param NewContentElementController $parentObject
-     * @return void
-     */
-    public function manipulateWizardItems(&$wizardItems, &$parentObject)
+    public function modifyWizardItems(ModifyNewContentElementWizardItemsEvent $event)
     {
-        $pageId = (int)GeneralUtility::_GP('id');
+        $pageInfo = $event->getPageInfo();
+        $pageId = (int)$pageInfo['uid'];
         $backendLayoutConfiguration = BackendLayoutConfiguration::createFromPageId($pageId);
 
-        $colPos = (int)GeneralUtility::_GP('colPos');
+        $colPos = (int)$event->getColPos();
         $columnConfiguration = $backendLayoutConfiguration->getConfigurationByColPos($colPos);
         if (empty($columnConfiguration) || (empty($columnConfiguration['allowed.']) && empty($columnConfiguration['disallowed.']))) {
             return;
         }
+
+        $wizardItems = $event->getWizardItems();
 
         $allowedConfiguration = $columnConfiguration['allowed.'] ?? [];
         foreach ($allowedConfiguration as $field => $value) {
@@ -62,7 +59,7 @@ class WizardItemsHook implements NewContentElementWizardHookInterface
             $availableWizardItems[$key] = $key;
         }
 
-        $wizardItems = array_intersect_key($wizardItems, $availableWizardItems);
+        $event->setWizardItems(array_intersect_key($wizardItems, $availableWizardItems));
     }
 
     /**
@@ -76,12 +73,14 @@ class WizardItemsHook implements NewContentElementWizardHookInterface
     {
         foreach ($wizardItems as $key => $configuration) {
             $keyParts = explode('_', $key, 2);
-            if (count($keyParts) === 1 || !isset($configuration['tt_content_defValues'][$field])) {
+            if (count($keyParts) === 1 || (!isset($configuration['defaultValues'][$field]) && !isset($configuration['tt_content_defValues'][$field]))) {
                 continue;
             }
 
-            if (($allowed && !in_array($configuration['tt_content_defValues'][$field], $values))
-                || (!$allowed && in_array($configuration['tt_content_defValues'][$field], $values))
+            $defaultValue = $configuration['defaultValues'][$field] ?? $configuration['tt_content_defValues'][$field] ?? '';
+
+            if (($allowed && !in_array($defaultValue, $values))
+                || (!$allowed && in_array($defaultValue, $values))
             ) {
                 unset($wizardItems[$key]);
                 continue;

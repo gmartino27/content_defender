@@ -7,7 +7,7 @@ namespace IchHabRecht\ContentDefender\BackendLayout;
 /*
  * This file is part of the TYPO3 extension content_defender.
  *
- * (c) Nicole Cordes <typo3@cordes.co>
+ * (c) Nicole Hummel <nicole-typo3@nimut.dev>
  *
  * It is free software; you can redistribute it and/or modify it under
  * the terms of the GNU General Public License, either version 2
@@ -44,6 +44,11 @@ class BackendLayoutConfiguration
      */
     public static function createFromPageId($pageId)
     {
+        // TODO: Mitigate a problem in \TYPO3\CMS\Backend\Configuration\TypoScript\ConditionMatching\ConditionMatcher::determinePageId
+        // @see: https://github.com/IchHabRecht/content_defender/issues/91
+        if (($_POST['id'] ?? $_GET['id'] ?? null) === null) {
+            $_GET['id'] = $pageId;
+        }
         $backendLayoutView = GeneralUtility::makeInstance(BackendLayoutView::class);
         $backendLayout = $backendLayoutView->getSelectedBackendLayout($pageId);
         if (null === $backendLayout) {
@@ -75,7 +80,7 @@ class BackendLayoutConfiguration
                 }
 
                 foreach ($row['columns.'] as $column) {
-                    if ($column['colPos'] !== '' && $colPos === (int)$column['colPos']) {
+                    if (isset($column['colPos']) && $column['colPos'] !== '' && $colPos === (int)$column['colPos']) {
                         $configuration = $column;
                         break 2;
                     }
