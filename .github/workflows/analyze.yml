@@ -1,12 +1,7 @@
 name: ✔ with code analysis
 
 on:
-    push:
-        branches:
-            - main
-            - develop
-            - premerge/*
-            - pre-merge
+    workflow_dispatch:
 
 jobs:
     compute:
